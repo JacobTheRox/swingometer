@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local development (wrangler dev reads it). Never commit .dev.vars.
+SESSION_SECRET=local-development-secret-change-me
+# Allow the Vite dev server and the production site while developing:
+ALLOWED_ORIGIN=http://localhost:5173,https://jacobtherox.github.io

@@ -1,0 +1,11 @@
+id,code,name,left_party,right_party,frs
+0,Hen,Hendon,LAB,CON,5
+1,She,Sheffield Hallam,LAB,LIB,3
+2,Bar,Barnsley South,LAB,REF,2
+3,Bri,Bristol Central,LAB,GRN,2
+4,God,Godalming and Ash,CON,LIB,4
+5,Sur,East Surrey,CON,REF,3
+6,Her,Herefordshire North,CON,GRN,3
+7,Tor,Torbay,LIB,REF,1
+8,Bat,Bath,LIB,GRN,1
+9,Wav,Waveney Valley,REF,GRN,0

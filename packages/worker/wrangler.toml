@@ -1,0 +1,27 @@
+name = "swingometer-server"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGIN = "https://jacobtherox.github.io"
+VERIFY_ON_SEAL = "false"
+
+# Replace database_id with the id printed by `wrangler d1 create swingometer` (see setup.md). Local development ignores it.
+[[d1_databases]]
+binding = "DB"
+database_name = "swingometer"
+database_id = "769aa925-32df-4d43-a0d9-b59987b40504"
+migrations_dir = "migrations"
+
+[[durable_objects.bindings]]
+name = "GAME_ROOM"
+class_name = "GameRoom"
+
+[[durable_objects.bindings]]
+name = "RATE"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom", "RateLimiter"]

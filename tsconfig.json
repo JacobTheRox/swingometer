@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "noImplicitOverride": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@swingometer/engine": ["packages/engine/src/index.ts"],
+      "@swingometer/pack": ["packages/pack/src/index.ts"],
+      "@swingometer/bots": ["packages/bots/src/index.ts"],
+      "@swingometer/sim": ["packages/sim/src/index.ts"]
+    }
+  },
+  "include": ["packages/engine/**/*.ts", "packages/pack/**/*.ts", "packages/bots/**/*.ts", "packages/sim/**/*.ts"],
+  "exclude": ["node_modules", "packages/worker", "packages/web"]
+}

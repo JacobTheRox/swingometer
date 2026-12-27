@@ -1,0 +1,4 @@
+.dev.vars
+.wrangler/
+bootstrap*.sql
+node_modules

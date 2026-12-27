@@ -1,0 +1,10 @@
+node_modules
+dist
+data
+backups
+.wrangler
+.dev.vars
+bootstrap*.sql
+*.log
+packages/web/public/packs
+packages/web/dist

@@ -1,0 +1,39 @@
+name: Deploy the server
+# Deploys packages/worker to Cloudflare from GitHub's own machines, so no Cloudflare tooling is needed on your computer.
+# It runs when you start it by hand (Actions, "Deploy the server", Run workflow), or on pushes that change the server if you have
+# created the repository variable DEPLOY_WORKER with the value true. Needs three repository secrets: see setup.md, section 3B.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["packages/worker/**", "packages/engine/**", "packs/**", ".github/workflows/deploy-worker.yml"]
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.DEPLOY_WORKER == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Apply database migrations
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: packages/worker
+          command: d1 migrations apply swingometer --remote
+      - name: Deploy the Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: packages/worker
+          command: deploy
+          secrets: |
+            SESSION_SECRET
+        env:
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}

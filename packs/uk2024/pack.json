@@ -1,0 +1,17 @@
+{
+ "id": "uk2024",
+ "name": "UK general election 2024",
+ "version": 1,
+ "locale": "en-GB",
+ "rules": "fptp-seats-1",
+ "weight_total": 12,
+ "happy_per_party": 2,
+ "defaults": {
+  "rounds": 8,
+  "policy_mult": 3,
+  "happy_value": 5,
+  "frs_enabled": true,
+  "frs_mult_surplus": 1,
+  "frs_mult_deficit": 3
+ }
+}
