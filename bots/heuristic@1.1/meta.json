@@ -1,0 +1,15 @@
+{
+  "id": "heuristic",
+  "version": "1.1",
+  "kind": "heuristic",
+  "entry": "heuristic@1.1/bot.js",
+  "sha256": "dc57b3dec1e0590101de8439390edab38ebf13f29c08922a553e5da1a8dfd2b0",
+  "weights": null,
+  "pack_hash": "sha256:a8019e4a53f2256a071dc926388c2e3f8cdef8b8a5585f5cecc3084139733e57",
+  "rules": "fptp-seats-1",
+  "feature_version": null,
+  "created": "2027-01-01",
+  "notes": "",
+  "status": "released",
+  "git_commit": "f670a4ba57444024e3aa9de9beec3a4e3f69c7c5"
+}
