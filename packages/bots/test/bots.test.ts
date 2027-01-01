@@ -7,8 +7,8 @@ const SEATS = Object.fromEntries(pack.partyCodes.map((q) => [q, { kind: "bot" as
 const sop0 = (rounds = 8, frs = true) => newGame(pack, { ...pack.defaults, rounds, frs_enabled: frs }, SEATS, 11, "BOTT01");
 
 describe("bot interface and registry", () => {
-  it("lists the baseline bots and rejects unknown ones", () => {
-    expect(BOT_IDS).toEqual(["random@1.0", "greedy@1.0"]);
+  it("lists the built-in bots and rejects unknown ones", () => {
+    expect(BOT_IDS).toEqual(["random@1.0", "greedy@1.0", "heuristic@1.0"]);
     expect(() => createBot("nope", "1.0")).toThrow();
   });
   it("returns the same turn for the same (sop, party, seed, budget)", async () => {

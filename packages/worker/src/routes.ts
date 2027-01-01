@@ -294,7 +294,19 @@ route("GET", "/api/admin/audit", async (req, env, _m, url) => {
   const list = rows.results as { id: number }[];
   return { entries: list, next: list.length === 100 ? list[99].id : null };
 });
-route("POST", "/api/admin/analysis", async (req, env) => { await requireAdmin(env, req); throw new HttpError(501, "NOT_IMPLEMENTED", "Analysis is milestone M7."); });
+route("POST", "/api/admin/analysis", async (req, env) => {
+  await requireAdmin(env, req);
+  const a = ((await req.json()) as any)?.analysis;
+  if (!a || !/^[A-Z0-9]{6}$/.test(a.game) || typeof a.bot !== "string" || typeof a.metric !== "string" || !a.seats) throw new HttpError(400, "BAD_ANALYSIS");
+  const players = await env.DB.prepare("SELECT p.player_id, p.party, p.finished FROM participation p JOIN games g ON g.code = p.game_code WHERE p.game_code = ? AND g.official = 1").bind(a.game).all<{ player_id: string; party: string; finished: number }>();
+  if (!players.results.length) throw new HttpError(409, "NOT_OFFICIAL", "Approve the game as official first.");
+  await env.DB.batch([
+    env.DB.prepare("INSERT OR REPLACE INTO analysis (game_code, bot, metric, official, created, data) VALUES (?, ?, ?, 1, ?, ?)").bind(a.game, a.bot, a.metric, Date.now(), JSON.stringify(a)),
+    ...players.results.filter((p) => typeof a.seats[p.party]?.score === "number").map((p) =>
+      env.DB.prepare("INSERT OR REPLACE INTO scores (player_id, game_code, bot, metric, party, score, finished) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(p.player_id, a.game, a.bot, a.metric, p.party, a.seats[p.party].score, p.finished)),
+  ]);
+  return { ok: true };
+});
 route("POST", "/api/admin/bots", async (req, env) => {
   const a = await requireAdmin(env, req);
   const b = await readJson(req);

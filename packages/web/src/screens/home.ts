@@ -3,6 +3,7 @@ import { api } from "../api";
 import { h } from "../dom";
 import { errText } from "../ui";
 import type { Me } from "../app";
+import { analysisPanel } from "./analysis";
 
 export async function homeScreen(me: Me, go: (hash: string) => void): Promise<HTMLElement> {
   const err = h("p", { class: "err", role: "alert" });
@@ -20,7 +21,7 @@ export async function homeScreen(me: Me, go: (hash: string) => void): Promise<HT
   api<{ games: { code: string; party: string; finished: number; official: number; ranked: number; seats_won: number; place: number }[] }>(`/api/players/${me.id}/games?limit=10`).then((r) => {
     hist.replaceChildren(h("h2", null, "Recent games"), r.games.length ? h("table", null, h("tr", null, ["Game", "Played", "Kind", "Party", "Seats", "Place", ""].map((t) => h("th", null, t))), r.games.map((g) => h("tr", null, h("td", null, h("a", { href: `#/g/${g.code}`, class: "mono" }, g.code)), h("td", null, new Date(g.finished).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })), h("td", null, g.ranked ? "Ranked" : "Unranked"), h("td", null, g.party), h("td", null, g.seats_won), h("td", null, g.place), h("td", { class: "muted" }, g.official ? "official" : "")))) : h("p", { class: "muted" }, "No finished games yet."));
   }, (e) => hist.replaceChildren(h("p", { class: "err" }, errText(e))));
-  return h("div", { class: "stack" }, h("h1", null, `Welcome, ${me.username}`), live, h("div", { class: "grid2" }, create, joinCard), stats, hist, err);
+  return h("div", { class: "stack" }, h("h1", null, `Welcome, ${me.username}`), live, h("div", { class: "grid2" }, create, joinCard), stats, hist, analysisPanel(me), err);
 }
 
 /** The host chooses ranked (fixed rules) or unranked (flexible) before the game exists; it cannot be changed afterwards. */

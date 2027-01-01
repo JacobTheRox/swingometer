@@ -3,7 +3,7 @@ import { h } from "../dom";
 import { copyText, partyPill } from "../ui";
 import type { GameController } from "./gameController";
 
-const BOTS = [["random", "1.0", "Random"], ["greedy", "1.0", "Greedy"]];
+const BOTS = [["random", "1.0", "Random"], ["greedy", "1.0", "Greedy"], ["heuristic", "1.0", "Heuristic"]];
 
 export function lobbyView(c: GameController): HTMLElement {
   const lobby = c.lobby!, you = c.you!, pack = c.pack;

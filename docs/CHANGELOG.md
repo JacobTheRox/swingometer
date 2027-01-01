@@ -52,3 +52,9 @@
 - Bots `random@1.0` and `greedy@1.0`; simulator with JSON Lines records and summaries; replay tool; benchmark.
 - 67 automated tests, including the full golden table and worked examples G1 to G3.
 - Specification gaps resolved as recorded in `GAP_REPORT.md` (G1 to G12).
+
+## Unreleased: start of M6 and M7
+- `heuristic@1.0` bot (spec 9.7), selectable in the lobby; migration `0004`.
+- Departures from 9.7: a turn is scored by expected seats plus a small margin term (weight 0.3), not the linear `worth(c)`; each happy card is placed only when doing so is worth more than holding it for a later round (one-round look-ahead, hand-set uncertainty).
+- Provisional judge and `npm run analyse` (spec 10.2), using the heuristic's own model; not calibrated and not for official ratings.
+- Bot moves and analysis run in a Web Worker. Home screen: local analysis, admin publishing and a LOESS score graph. Score calibrated (provisionally) on 5 random-bot games.

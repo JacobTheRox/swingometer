@@ -1,4 +1,5 @@
-import { createBot, botSeed } from "@swingometer/bots";
+import { createBot } from "@swingometer/bots";
+import { compute } from "./compute";
 import type { ClientMsg, Pack, ServerMsg, Sop } from "@swingometer/engine";
 
 type BotTurn = Extract<ServerMsg, { t: "bot_turn" }>;
@@ -22,15 +23,13 @@ export class BotRunner {
     const key = `${msg.stage}:${msg.party}:${msg.version_number}`;
     if (this.handled.has(key)) return;
     this.handled.add(key);
-    let bot;
-    try { bot = createBot(msg.bot, msg.version); } catch { this.onProblem(`This site cannot run the bot ${msg.bot} ${msg.version}.`); return; }
-    await bot.init(this.pack);
-    const ctx = { pack: this.pack, sop, party: msg.party, seed: botSeed(sop.rng_seed, sop.version, msg.party), budget: {} };
+    try { createBot(msg.bot, msg.version); } catch { this.onProblem(`This site cannot run the bot ${msg.bot} ${msg.version}.`); return; }
+    const job = { bot: msg.bot, version: msg.version, sop, party: msg.party };
     if (msg.stage === "turn") {
-      const body = await bot.planTurn(ctx);
+      const body = await compute(this.pack, { job: "turn", ...job });
       this.send({ t: "submit_turn", game: sop.game, base: sop.hash, pos: sop.next!, party: msg.party, as: msg.party, pickup: body.pickup, board: body.board, happy: body.happy });
     } else {
-      const cards = await bot.chooseManifesto(ctx);
+      const cards = await compute(this.pack, { job: "manifesto", ...job });
       this.send({ t: "submit_manifesto", game: sop.game, base: sop.hash, party: msg.party, as: msg.party, cards });
     }
   }

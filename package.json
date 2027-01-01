@@ -9,6 +9,7 @@
     "test": "vitest run && cd packages/worker && vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p packages/worker/tsconfig.json && tsc --noEmit -p packages/web/tsconfig.json",
     "sim": "tsx packages/sim/src/cli.ts",
+    "analyse": "tsx packages/sim/src/analyse.ts",
     "replay": "tsx packages/sim/src/replay.ts",
     "legacy": "tsx packages/sim/src/legacy.ts",
     "prepare:web": "tsx packages/web/scripts_prepare.ts",
