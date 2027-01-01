@@ -75,3 +75,15 @@ The whole website has a light and a dark theme. The top bar's theme button cycle
 - Happy cards sit beside the hand, behind a divider, edged in the party's colour, and are placed like other cards. Cards can be dragged or clicked; impossible constituencies are greyed out.
 - "All tables" is replaced by **Board**, before "Opinion polls": five rows by twenty columns, two per constituency. First column: the first-named party's two card spaces, the name, the second party's two. Second column: happy-card spaces top and bottom around one third-party space.
 - Opinion polls: nothing is written for a seat in which nothing has happened; status chips become **lighter** (not greyer) from SAFE to TILT (100%, 72%, 48%, 26% party colour over a pale tint).
+
+## P6. Heuristic bot (amends 9.7)
+- Owner: a happy card is not committed early; placing is weighed against waiting, and both may be placed in one turn.
+- Owner: a struggling bot consolidates rather than branching out. The build limits it to two to four seats (three in rounds 1 and 2).
+- Builder's choice, awaiting approval: turns are scored by expected seats plus a margin term (0.3); denial weight 0.5; uncertainty figures set by hand.
+
+## P7. Analysis score (amends 10.4)
+- Owner: analysis rests on relative performance; a player who plays nothing must not score well.
+- Builder's choice, awaiting approval: metric `capture-v2-provisional` = weighted (achieved - doing nothing) / (best - doing nothing), limited to 0..1. Manifesto weight 1. The judge is the heuristic bot. It replaces exp(-k x mean regret).
+
+## P8. Party name
+- Owner: "Liberal Democrats". Applied when the site loads the pack, so the pack hash is unchanged.

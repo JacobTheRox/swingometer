@@ -22,7 +22,7 @@ export class TurnDraft {
   get need(): number { return this.sop.next![0] === 1 ? 2 : 1; }
   get pile(): CopyId[] { return copiesIn(this.sop, "P"); }
   /** Copies not on the board: the old hand plus the pickup. */
-  get hand(): CopyId[] { const on = this.onBoard(); return sortCopies([...this.startHand, ...this.pickup].filter((c) => !on.has(c))); }
+  get hand(): CopyId[] { const on = this.onBoard(); return sortCopies([...this.startHand, ...this.startBoard, ...this.pickup].filter((c) => !on.has(c))); }
   /** Copies placed this turn that were not on the board before. */
   get entering(): CopyId[] { return [...this.onBoard()].filter((c) => !this.startBoard.has(c)); }
   private onBoard(): Set<CopyId> { return new Set(Object.values(this.board).flat()); }

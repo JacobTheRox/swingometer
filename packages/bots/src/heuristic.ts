@@ -106,10 +106,21 @@ export function model(pack: Pack, sop: Sop, party: Party) {
     return sop.next![0] === 1 ? top.flatMap((a, i) => top.slice(i + 1).map((b) => [a, b])) : top.map((c) => [c]);
   };
 
+  // Consolidate: fight in few seats, and in only two when behind, preferring seats already invested in.
+  const board0 = boardOf(sop, party);
+  const winning = seats.filter((s) => cdf((own[s] - best[s]) / sigma) > 0.6).length;
+  const width = round <= 2 ? 3 : Math.min(4, Math.max(2, winning + 1));
+  const reach = seats.map((s) => {
+    const two = nums(mine).map((c) => Math.max(0, pack.v(c, s))).sort((a, b) => b - a).slice(0, 2).reduce((a, b) => a + b, 0);
+    const invested = (board0[s]?.length ?? 0) + (pack.happyOf[party].some((id) => sop.happy[id]?.[0] === s) ? 2 : 0);
+    return cdf((own[s] + left * two - best[s]) / sigma) + 0.1 * invested + (pack.targets[party].includes(s) ? 0.05 : 0);
+  });
+  const focus = [...seats].sort((a, b) => reach[b] - reach[a]).slice(0, width);
+
   /** Best arrangement for each choice of the one card that may enter from hand. */
-  const boards = (hand: CopyId[]): Board[] => {
+  const boards = (hand: CopyId[], only: number[] = seats): Board[] => {
     const old = Object.values(boardOf(sop, party)).flat();
-    const order = [...seats].sort((a, b) => r[b] - r[a]);
+    const order = [...only].sort((a, b) => r[b] - r[a]);
     const entrants = [null, ...[...hand].filter((c) => quick(c) > 0).sort((a, b) => quick(b) - quick(a)).slice(0, PARAMS.breadth)];
     return entrants.map((e) => bestArrangement(e ? [...old, e] : old, order, (c, s) => r[s] * pack.v(cardNo(c), s)).board);
   };
@@ -148,8 +159,10 @@ export function model(pack: Pack, sop: Sop, party: Party) {
     return { worth, choices, cards };
   };
 
-  return { happyWorth, value, exact, denial, pickups, boards, seats, round };
+  return { focus, happyWorth, value, exact, denial, pickups, boards, seats, round };
 }
+
+const round_ = (sop: Sop) => sop.next![0];
 
 export function heuristicTurn(pack: Pack, sop: Sop, party: Party): TurnBody {
   const m = model(pack, sop, party);
@@ -158,14 +171,14 @@ export function heuristicTurn(pack: Pack, sop: Sop, party: Party): TurnBody {
   let best = { pickup: [] as CopyId[], board: {} as Board, x: -Infinity };
   for (const pickup of m.pickups(PARAMS.breadth)) {
     const held = [...hand, ...onBoard, ...pickup], bonus = m.denial(pickup);
-    for (const board of m.boards([...hand, ...pickup])) {
+    for (const board of m.boards([...hand, ...pickup], m.focus)) {
       const x = m.value(held, board, {}) + bonus;
       if (x > best.x) best = { pickup, board, x };
     }
   }
   const { worth, choices } = m.happyWorth([...hand, ...onBoard, ...best.pickup], best.board);
   let seats: number[] = [], top = worth([]);
-  for (const c of choices) {
+  for (const c of choices.filter((x) => x.every((s) => m.focus.includes(s) || round_(sop) === sop.params.rounds))) {
     const x = worth(c);
     if (x > top + 1e-9) { top = x; seats = c; }
   }

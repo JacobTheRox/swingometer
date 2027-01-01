@@ -1,4 +1,3 @@
-import { createBot } from "@swingometer/bots";
 import { compute } from "./compute";
 import type { ClientMsg, Pack, ServerMsg, Sop } from "@swingometer/engine";
 
@@ -23,7 +22,6 @@ export class BotRunner {
     const key = `${msg.stage}:${msg.party}:${msg.version_number}`;
     if (this.handled.has(key)) return;
     this.handled.add(key);
-    try { createBot(msg.bot, msg.version); } catch { this.onProblem(`This site cannot run the bot ${msg.bot} ${msg.version}.`); return; }
     const job = { bot: msg.bot, version: msg.version, sop, party: msg.party };
     if (msg.stage === "turn") {
       const body = await compute(this.pack, { job: "turn", ...job });

@@ -1081,6 +1081,8 @@ Both are used as test fodder, simulation opponents, and calibration points for t
 
 ### 9.7 Stage B1: the heuristic bot
 
+> **Amended:** see AMENDMENTS P6, which takes precedence over this section.
+
 The main difficulty is deciding which three or four seats to pursue; choosing the best card once seats are decided is easy. The bot therefore builds a belief about the race in every seat and weights seats by how much a vote there matters.
 
 ```ts
@@ -1193,6 +1195,8 @@ A small network estimates, for every party p and seat s in a position, the proba
 
 ### 9.10 Bot workshop and release packaging
 
+> **Built so far (1.3.0):** Package, Verify and Register, as `npm run workshop`. Version 1.0 is reserved for built-in bots. Other menus are later milestones.
+
 The Workshop is the owner's local menu application (a command-line menu first; a local web interface may follow). It brings the simulator, the arena, the trainer, packaging, registration and the admin tools together. Its menus:
 
 | Menu | What it does |
@@ -1270,6 +1274,8 @@ Judging a decision holds the other parts of the turn as played (for example the 
 `judge.value(state, party)` is the judge's estimate of the objective for `party` after the option is applied. The owner's definition is that the best move is the one that leads the player to do best, meaning to win the most seats, considering all factors. The objective is therefore the **expected number of seats won** by `party` at the end of the game (the sum over seats of the probability of winning the seat). Ties are broken by the probability of finishing first, with a shared first place counting as `1 / (number sharing)`. The estimate comes from the bot's own evaluation (B3 evaluator, or B2 rollouts), always with fixed seeds and count-based budgets. Regret is measured in seats (0 to 10), so before the metric is applied it is divided by the number of seats in the pack, keeping the unit in 0 to 1.
 
 ### 10.4 Metric `regret-v1`
+
+> **Amended:** see AMENDMENTS P7, which takes precedence over this section.
 
 - Each decision has `regret ρ ≥ 0` in objective units: seats, divided by the number of seats in the pack so the value lies between 0 and 1.
 - The seat's mean regret is the weighted mean `Σ w_kind × ρ / Σ w_kind` over its decisions. Initial weights: `pickup` 1, `arrange` 1, `happy` 2, `manifesto` 3 (to be tuned).

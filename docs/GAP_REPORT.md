@@ -109,3 +109,27 @@ Findings from the build that matter later:
 | Q3 | Should ranked games also fix the scoring settings and the poll pause? | Yes: standard scoring and 30 seconds. |
 
 Not checked: the new layout has not been reviewed by eye. It was driven through a full round in headless Chromium without script errors, but how it looks and fits on screen needs your judgement.
+
+## 9. Audit before M8 (1 January 2027): please fill in the last column
+
+| ID | Gap | Suggestion | Your decision |
+|----|-----|------------|---------------|
+| G1 | Loading a packaged bot has not been tried in a real browser or on the live site | Package heuristic 1.1 and play one game | |
+| G2 | Workshop does not check a weights header and records no arena results | Do with M8, when a weights format exists | |
+| G3 | Bot files are not kept in the browser's cache storage (9.3); no evaluation or time budget | Defer to M8 | |
+| G4 | heuristic 1.0 has changed behaviour since release, against the immutability rule | Accept before M8, then release changes as new versions | |
+| G5 | Bot strength is untested in heuristic-only games; consolidation showed no gain against greedy (2.4 against 2.8 seats, 15 games) | Run a longer arena | |
+| G6 | Judge is the heuristic itself, not an independent evaluator (10.2) | Treat as provisional until M8 | |
+| G7 | New score has no calibration (V7); greedy scored about 0.83 | Calibrate on more games, including your own | |
+| G8 | Approve P6 and P7 builder's choices | Approve provisionally | |
+| G9 | Per-decision regret is recorded but not shown | Finish before M8 | |
+| G10 | Graphs show only your own scores; older metrics are not filtered out | Finish before M8 | |
+| G11 | Analysis file not checked field by field against 10.5 (no engine version) | Finish before M8 | |
+| G12 | Publishing trusts the administrator's browser; local analyses are not saved | Accept for a private game | |
+| G13 | Browser analysis time on a low-end laptop (V6) not measured | Time one 10-round game: ______ | |
+| G14 | M5 checks V1, V3, V5, V10: no results recorded | Record them: ______ | |
+| G15 | Card swap and analysis screens not reviewed by eye | Try both | |
+
+Still open from earlier sections: O1 (second spreadsheet game), O4 (three fiscal scores), Q1 to Q3.
+
+M7 is **not complete** while G7, G9, G10, G11 and G13 are open.

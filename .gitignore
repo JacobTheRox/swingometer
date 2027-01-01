@@ -8,3 +8,4 @@ bootstrap*.sql
 *.log
 packages/web/public/packs
 packages/web/dist
+packages/web/public/bots

@@ -1,11 +1,22 @@
+import { api } from "../api";
 import { describeGame, describeSeconds, RANKED_MOVE_SECONDS, RANKED_ROUNDS } from "@swingometer/engine";
 import { h } from "../dom";
 import { copyText, partyPill } from "../ui";
 import type { GameController } from "./gameController";
 
 const BOTS = [["random", "1.0", "Random"], ["greedy", "1.0", "Greedy"], ["heuristic", "1.0", "Heuristic"]];
+let listed = false;
+/** Adds the registered releases; they appear the next time the lobby redraws. */
+function listBots() {
+  if (listed) return;
+  listed = true;
+  void api<{ bots: { id: string; version: string }[] }>("/api/bots").then((r) => {
+    for (const b of r.bots) if (!BOTS.some(([i, v]) => i === b.id && v === b.version)) BOTS.push([b.id, b.version, `${b.id} ${b.version}`]);
+  }).catch(() => { listed = false; });
+}
 
 export function lobbyView(c: GameController): HTMLElement {
+  listBots();
   const lobby = c.lobby!, you = c.you!, pack = c.pack;
   const me = c.myParty;
   const seatRows = pack.partyCodes.map((q) => {
@@ -16,7 +27,7 @@ export function lobbyView(c: GameController): HTMLElement {
     if (s?.kind === "human" && s.id === you.id) actions.push(h("button", { on: { click: () => c.act({ t: "release_seat", party: q }) } }, "Leave seat"));
     if (c.isHost && (!s || s.kind === "bot")) {
       const sel = h("select", { "aria-label": `Seat for ${q}`, on: { change: (e) => { const v = (e.target as HTMLSelectElement).value; if (v === "open") c.act({ t: "set_seat", party: q, kind: "open" }); else { const [bot, version] = v.split("@"); c.act({ t: "set_seat", party: q, kind: "bot", bot, version }); } } } },
-        h("option", { value: "open" }, "Open"), BOTS.map(([id, v, l]) => h("option", { value: `${id}@${v}`, selected: s?.kind === "bot" && s.bot === id }, `Bot: ${l}`)));
+        h("option", { value: "open" }, "Open"), BOTS.map(([id, v, l]) => h("option", { value: `${id}@${v}`, selected: s?.kind === "bot" && s.bot === id && (s as any).version === v }, `Bot: ${l}`)));
       actions.push(sel);
     }
     return h("div", { class: "seatrow" }, partyPill(pack, q), who, h("div", { class: "row" }, actions));

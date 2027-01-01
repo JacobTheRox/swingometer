@@ -46,7 +46,7 @@ export function analysisPanel(me: Me) {
       const a = await compute(await packFor(meta.pack.hash), { job: "judge", record });
       const rows = Object.entries<any>(a.seats).map(([q, s]) => h("tr", null, h("td", null, q), h("td", null, s.score.toFixed(2)), h("td", null, s.mean_regret.toFixed(3))));
       out.replaceChildren(h("table", null, h("tr", null, h("th", null, "Party"), h("th", null, "Score"), h("th", null, "Mean regret")), ...rows),
-        h("p", { class: "muted small" }, "Provisional: judged against the heuristic bot\u2019s own model."),
+        h("p", { class: "muted small" }, "Score: share of the available improvement achieved (0 = doing nothing, 1 = the judge\u2019s choice). Provisional."),
         ...((me as any).role === "admin" ? [h("button", { on: { click: async () => {
           try { await api("/api/admin/analysis", { analysis: a }); out.append(h("p", { class: "ok" }, "Published.")); }
           catch (e) { out.append(h("p", { class: "notice" }, errText(e))); }

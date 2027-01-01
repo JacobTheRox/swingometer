@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 (1 January 2027): M6 and first part of M7
+- Heuristic bot, Web Worker runner, hash-checked loading of packaged bots, bot registry, Workshop (`npm run workshop`).
+- Analysis on the home screen, admin publishing, score graph, `npm run analyse`.
+- Database migration `0004_seed_heuristic.sql`. Details of each change are listed below.
+
 ## 1.2.0 (December 2026)
 
 - **Turn timer** with forfeited placement, late and random pickups, and an opinion-poll pause between rounds (AMENDMENTS P3).
@@ -58,3 +63,5 @@
 - Departures from 9.7: a turn is scored by expected seats plus a small margin term (weight 0.3), not the linear `worth(c)`; each happy card is placed only when doing so is worth more than holding it for a later round (one-round look-ahead, hand-set uncertainty).
 - Provisional judge and `npm run analyse` (spec 10.2), using the heuristic's own model; not calibrated and not for official ratings.
 - Bot moves and analysis run in a Web Worker. Home screen: local analysis, admin publishing and a LOESS score graph. Score calibrated (provisionally) on 5 random-bot games.
+- Fix: a card swapped off the board returns to the hand at once. "Liberal Democrats" shown as the party name.
+- Analysis metric `capture-v2-provisional`: share of the available improvement achieved. Heuristic bot now concentrates on two to four seats.
