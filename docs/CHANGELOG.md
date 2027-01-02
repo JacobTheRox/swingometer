@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0-dev (2 January 2027): M8 in progress
+- `search@1.0` bot (spec 9.8), `npm run arena`, migration `0005`.
+- Admin setting for the analysis bot; ranked games refuse bot seats; timed-out turns are judged.
+- Per-decision table, other players' score graphs, cached bot files.
+
 ## 1.3.0 (1 January 2027): M6 and first part of M7
 - Heuristic bot, Web Worker runner, hash-checked loading of packaged bots, bot registry, Workshop (`npm run workshop`).
 - Analysis on the home screen, admin publishing, score graph, `npm run analyse`.

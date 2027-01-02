@@ -21,6 +21,10 @@ export async function adminScreen(): Promise<HTMLElement> {
   api<{ host_policy: string }>("/api/admin/settings").then((r) => { (pol as HTMLSelectElement).value = r.host_policy; });
   const policy = h("div", { class: "card row" }, h("h2", { style: "margin:0" }, "Who may host"), pol, h("button", { on: { click: () => guard(async () => { await api("/api/admin/settings", { host_policy: (pol as HTMLSelectElement).value }); say("Host policy saved."); }) } }, "Save"));
 
+  const judge = h("select", null, ["heuristic@1.0", "search@1.0"].map((v) => h("option", { value: v }, v))) as HTMLSelectElement;
+  api<{ judge: string }>("/api/bots").then((r) => { judge.value = r.judge; }).catch(() => undefined);
+  policy.append(h("h2", { style: "margin:0" }, "Analysis bot"), judge, h("button", { on: { click: () => guard(async () => { await api("/api/admin/settings", { judge_bot: judge.value }); }) } }, "Save"));
+
   // players
   const q = h("input", { placeholder: "search username" }), table = h("div");
   const loadPlayers = () => guard(async () => {

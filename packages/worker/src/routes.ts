@@ -182,7 +182,7 @@ route("GET", "/api/analysis/([A-Z0-9]{6})", async (req, env, m, url) => {
 route("GET", "/api/bots", async (req, env) => {
   await requirePlayer(env, req);
   const rows = await env.DB.prepare("SELECT id, version, kind, entry, sha256, weights, pack_hash, rules, feature_version, status, notes FROM bots WHERE status = 'released' ORDER BY id, version").all();
-  return { bots: rows.results };
+  return { bots: rows.results, judge: await getSetting(env.DB, "judge_bot", "heuristic@1.0") };
 });
 
 // ---- admin -------------------------------------------------------------------------------------------------------
@@ -239,6 +239,11 @@ route("GET", "/api/admin/settings", async (req, env) => { await requireAdmin(env
 route("POST", "/api/admin/settings", async (req, env) => {
   const a = await requireAdmin(env, req);
   const b = await readJson(req);
+  if (b.judge_bot !== undefined) {
+    if (!["heuristic@1.0", "search@1.0"].includes(String(b.judge_bot))) throw new HttpError(400, "BAD_JUDGE");
+    await env.DB.batch([env.DB.prepare("INSERT INTO settings (key, value) VALUES ('judge_bot', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(b.judge_bot), auditStmt(env.DB, a.id, "settings.judge_bot", null, { judge_bot: b.judge_bot })]);
+    return { ok: true };
+  }
   if (!["admins", "allowlist", "anyone"].includes(String(b.host_policy))) throw new HttpError(400, "BAD_POLICY");
   await env.DB.batch([env.DB.prepare("INSERT INTO settings (key, value) VALUES ('host_policy', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(b.host_policy), auditStmt(env.DB, a.id, "settings.host_policy", null, { host_policy: b.host_policy })]);
   return { ok: true };
@@ -301,6 +306,7 @@ route("POST", "/api/admin/analysis", async (req, env) => {
   const players = await env.DB.prepare("SELECT p.player_id, p.party, p.finished FROM participation p JOIN games g ON g.code = p.game_code WHERE p.game_code = ? AND g.official = 1").bind(a.game).all<{ player_id: string; party: string; finished: number }>();
   if (!players.results.length) throw new HttpError(409, "NOT_OFFICIAL", "Approve the game as official first.");
   await env.DB.batch([
+    env.DB.prepare("DELETE FROM scores WHERE game_code = ? AND bot = ?").bind(a.game, a.bot),
     env.DB.prepare("INSERT OR REPLACE INTO analysis (game_code, bot, metric, official, created, data) VALUES (?, ?, ?, 1, ?, ?)").bind(a.game, a.bot, a.metric, Date.now(), JSON.stringify(a)),
     ...players.results.filter((p) => typeof a.seats[p.party]?.score === "number").map((p) =>
       env.DB.prepare("INSERT OR REPLACE INTO scores (player_id, game_code, bot, metric, party, score, finished) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(p.player_id, a.game, a.bot, a.metric, p.party, a.seats[p.party].score, p.finished)),

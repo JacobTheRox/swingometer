@@ -6,8 +6,15 @@ import type { Pack } from "@swingometer/engine";
 const cache = new Map<string, Promise<{ bot: Bot; weights?: ArrayBuffer }>>();
 
 async function verified(path: string, sha: string): Promise<ArrayBuffer> {
-  const r = await fetch(`${import.meta.env?.BASE_URL ?? "/"}bots/${path}`);
-  if (!r.ok) throw new Error(`missing file ${path}`);
+  const url = `${import.meta.env?.BASE_URL ?? "/"}bots/${path}`;
+  // Releases are immutable, so a cached copy stays good; it is still hash-checked below.
+  const store = typeof caches === "undefined" ? null : await caches.open("swingometer-bots").catch(() => null);
+  let r = await store?.match(url);
+  if (!r) {
+    r = await fetch(url);
+    if (!r.ok) throw new Error(`missing file ${path}`);
+    await store?.put(url, r.clone());
+  }
   const bytes = await r.arrayBuffer();
   const hex = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
   if (hex !== sha) throw new Error(`hash mismatch for ${path}`);

@@ -6,10 +6,10 @@ import { loadBot } from "./loader";
 
 export type Job =
   | { job: "turn" | "manifesto"; bot: string; version: string; sop: Sop; party: Party }
-  | { job: "judge"; record: GameRecord };
+  | { job: "judge"; record: GameRecord; judge?: string };
 
 export async function execute(pack: Pack, j: Job): Promise<any> {
-  if (j.job === "judge") return judgeGame(pack, j.record);
+  if (j.job === "judge") return judgeGame(pack, j.record, j.judge);
   const bot = await loadBot(pack, j.bot, j.version);
   const ctx = { pack, sop: j.sop, party: j.party, seed: botSeed(j.sop.rng_seed, j.sop.version, j.party), budget: {} };
   return j.job === "turn" ? bot.planTurn(ctx) : bot.chooseManifesto(ctx);

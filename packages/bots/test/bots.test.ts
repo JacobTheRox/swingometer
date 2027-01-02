@@ -8,7 +8,7 @@ const sop0 = (rounds = 8, frs = true) => newGame(pack, { ...pack.defaults, round
 
 describe("bot interface and registry", () => {
   it("lists the built-in bots and rejects unknown ones", () => {
-    expect(BOT_IDS).toEqual(["random@1.0", "greedy@1.0", "heuristic@1.0"]);
+    expect(BOT_IDS).toEqual(["random@1.0", "greedy@1.0", "heuristic@1.0", "search@1.0"]);
     expect(() => createBot("nope", "1.0")).toThrow();
   });
   it("returns the same turn for the same (sop, party, seed, budget)", async () => {

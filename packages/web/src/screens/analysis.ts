@@ -43,9 +43,11 @@ export function analysisPanel(me: Me) {
       const c = (code as HTMLInputElement).value.trim().toUpperCase();
       const record = await api<GameRecord>(`/api/games/${c}/record`);
       const meta = await api<{ pack: { hash: string } }>(`/api/games/${c}`);
-      const a = await compute(await packFor(meta.pack.hash), { job: "judge", record });
+      const a = await compute(await packFor(meta.pack.hash), { job: "judge", record, judge: (await api<{ judge?: string }>("/api/bots")).judge });
       const rows = Object.entries<any>(a.seats).map(([q, s]) => h("tr", null, h("td", null, q), h("td", null, s.score.toFixed(2)), h("td", null, s.mean_regret.toFixed(3))));
       out.replaceChildren(h("table", null, h("tr", null, h("th", null, "Party"), h("th", null, "Score"), h("th", null, "Mean regret")), ...rows),
+        h("details", null, h("summary", null, "Every decision"), h("table", null, ...Object.entries<any>(a.seats).flatMap(([q, s]) => s.decisions.map((d: any) =>
+          h("tr", null, h("td", null, q), h("td", null, `update ${d.v}`), h("td", null, d.kind), h("td", null, `${d.gain.toFixed(2)} of ${d.possible.toFixed(2)}`)))))),
         h("p", { class: "muted small" }, "Score: share of the available improvement achieved (0 = doing nothing, 1 = the judge\u2019s choice). Provisional."),
         ...((me as any).role === "admin" ? [h("button", { on: { click: async () => {
           try { await api("/api/admin/analysis", { analysis: a }); out.append(h("p", { class: "ok" }, "Published.")); }
@@ -53,7 +55,16 @@ export function analysisPanel(me: Me) {
         } } }, "Publish as official")] : []));
     } catch (e) { out.replaceChildren(h("p", { class: "notice" }, errText(e))); }
   };
-  void api<{ scores: { score: number }[] }>(`/api/players/${(me as any).id}/scores?bot=heuristic@1.0&official=1`)
-    .then((r) => trend.replaceChildren(graph(r.scores.map((s) => s.score)))).catch(() => undefined);
-  return h("div", { class: "card stack" }, h("h2", null, "Analysis"), h("div", { class: "row" }, code, h("button", { on: { click: () => void run() } }, "Analyse")), out, h("h3", null, "Your scores"), trend);
+  const who = h("input", { placeholder: "username (blank: you)" });
+  const draw = async () => {
+    try {
+      const name = (who as HTMLInputElement).value.trim();
+      const found: any = name ? await api(`/api/players/by-name/${encodeURIComponent(name)}`) : me;
+      const judge = (await api<{ judge?: string }>("/api/bots")).judge ?? "heuristic@1.0";
+      const r = await api<{ scores: { score: number }[] }>(`/api/players/${found.id ?? found.player?.id}/scores?bot=${judge}&official=1`);
+      trend.replaceChildren(graph(r.scores.map((s) => s.score)));
+    } catch (e) { trend.replaceChildren(h("p", { class: "notice" }, errText(e))); }
+  };
+  void draw();
+  return h("div", { class: "card stack" }, h("h2", null, "Analysis"), h("div", { class: "row" }, code, h("button", { on: { click: () => void run() } }, "Analyse")), out, h("h3", null, "Scores"), h("div", { class: "row" }, who, h("button", { on: { click: () => void draw() } }, "Show")), trend);
 }

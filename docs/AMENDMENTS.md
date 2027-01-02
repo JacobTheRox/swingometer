@@ -87,3 +87,9 @@ The whole website has a light and a dark theme. The top bar's theme button cycle
 
 ## P8. Party name
 - Owner: "Liberal Democrats". Applied when the site loads the pack, so the pack hash is unchanged.
+
+## P9. Owner decisions, 2 January 2027
+- Ranked games are for real players only. A timed-out turn is judged as a poor move. An administrator chooses the analysis bot. P6 and P7 are approved.
+
+## P10. Search bot (amends 9.8), builder's choices
+- Rollouts use a greedy policy with 25% random turns, not B1, for speed. Four candidates, three rollouts each. As analysis bot it scores whole turns.

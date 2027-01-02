@@ -23,18 +23,18 @@ Date: 19 December 2026. Scope: every section of `swingometer_design.md` (1,719 l
 |----|---------|---------|--------------------|
 | A1 | 3.4, 5.7 | Hashing is specified as asynchronous Web Crypto, which would make every engine function, every bot rollout and every legality check asynchronous. | The engine contains a small synchronous SHA-256, tested against `node:crypto` (including padding boundaries). The output is identical. Median `applyTurn`, including hashing, is 0.08 ms. **Confirmed by the owner, 20 December 2026.** |
 | A2 | 4.1, 4.3 | Validation requires weights to sum to "the pack's declared total", but `pack.json` declares none. | `pack.json` now carries `weight_total` (12) and `happy_per_party` (2). This changes the pack hash, which is acceptable because no pack hash existed before M0. |
-| G1 | 2.9, 7.4 | Only `rounds` has a stated range; `set_params` says "within allowed ranges" for the others. Seed range for `rng_seed` is unstated. | `policy_mult` 0 to 10, `happy_value` 0 to 20, both FRS multipliers 0 to 10; `rng_seed` is an integer from 0 to 2³¹ − 1. |
-| G2 | 2.7 | The label for a dead heat between positive totals (for example LAB 50, CON 50) is unspecified; the text says `TIE` when the fraction is 0, but the label otherwise ends with a winner's code. | `TIE` alone. The coin-flip winner is shown separately in `results.flips`. **Confirmed by the owner, 20 December 2026.** |
-| G3 | 6.6 | "First four bytes as an unsigned integer" does not give a byte order. | Big-endian. |
-| G4 | 2.11, 10.8 | "Shared rank" is not defined (competition or dense ranking). | Standard competition ranking (1, 1, 3, 4, 5). |
-| G5 | 7.4 | The game room's fallback turn says "take the lowest-numbered pile copy", but a first turn needs two different cards. | On round 1, the two lowest copies of different card numbers. |
-| G6 | 2.6 (M1, M2) | **Deadlock.** With the fiscal option off, a manifesto must be non-empty and sum to exactly zero. A party may hold no such set (for example only cards worth −4 and +2), so the game could never finish. The bot fallback in 7.4 has the same hole. | When the fiscal option is off and the party holds no non-empty balanced set, the empty manifesto is accepted. Default games (fiscal option on) are unaffected. **Confirmed by the owner, 20 December 2026**: the party must still pick up every turn, so it ends with rounds + 1 cards; if none of them has a non-empty zero-sum combination it submits the empty manifesto. Note that the happy tally still counts under 2.7, so "0 points" means nothing from cards, not nothing at all (see section 5). |
-| G7 | 6.1 | Canonical JSON forbids `-0`, but a negative budget times an FRS of 0 (Waveney Valley) produces `-0` in JavaScript arithmetic. | Normalised to 0 in the fiscal term. |
-| G8 | 5.5, 8.2 | `liveScores` with a hypothetical manifesto "adds policy and fiscal" (5.5) but the manifesto screen shows "the full formula for the selected set" (8.2), under which tallies of omitted cards are annulled. | Hypothetical figures use the full results formula. |
-| G9 | 5.4, 6.4 | **Contradiction.** 5.4 gives each manifesto submission a new version and hash, but all five parties submit at once against one `base` (a changing hash would make four of five stale), and the record example in 6.4 has a single manifesto entry (v41 after 40 turns). | Submissions do not move the version or hash; `manifesto_submitted` is excluded from the hash. The reveal is one entry (v41). |
-| G10 | 9.2 | "The runner derives `seed` from the game's `rng_seed` and the SoP version" gives no formula. | First four bytes (big-endian) of SHA-256 of `bot:{rng_seed}:{version}:{party}`. |
-| G11 | 5.2, 8.5 | `liveScoresAfter` is used by the client but is not in the engine API. | Provided as `projectRoundEnd(pack, sop)`, which adds one snapshot of the current boards. |
-| G12 | 5.3 | `E_UNKNOWN_FORMAT` is listed but never raised; reveal and record verification have no codes. | `E_UNKNOWN_FORMAT` is now raised for malformed input; added `E_MANIFESTO_MISSING`, `E_RECORD_HASH`, `E_RECORD_FORMAT` and `E_PARAMS`. |
+| G1 | 2.9, 7.4 | Only `rounds` has a stated range; `set_params` says "within allowed ranges" for the others. Seed range for `rng_seed` is unstated. | `policy_mult` 0 to 10, `happy_value` 0 to 20, both FRS multipliers 0 to 10; `rng_seed` is an integer from 0 to 2³¹ − 1.| Closed: heuristic 1.1 and Workshop work |
+| G2 | 2.7 | The label for a dead heat between positive totals (for example LAB 50, CON 50) is unspecified; the text says `TIE` when the fraction is 0, but the label otherwise ends with a winner's code. | `TIE` alone. The coin-flip winner is shown separately in `results.flips`. **Confirmed by the owner, 20 December 2026.**| With M9 (weights) |
+| G3 | 6.6 | "First four bytes as an unsigned integer" does not give a byte order. | Big-endian.| Cache storage done; time budget open |
+| G4 | 2.11, 10.8 | "Shared rank" is not defined (competition or dense ranking). | Standard competition ranking (1, 1, 3, 4, 5).| Agreed: new behaviour is a new version from now |
+| G5 | 7.4 | The game room's fallback turn says "take the lowest-numbered pile copy", but a first turn needs two different cards. | On round 1, the two lowest copies of different card numbers.| Open: use npm run arena |
+| G6 | 2.6 (M1, M2) | **Deadlock.** With the fiscal option off, a manifesto must be non-empty and sum to exactly zero. A party may hold no such set (for example only cards worth −4 and +2), so the game could never finish. The bot fallback in 7.4 has the same hole. | When the fiscal option is off and the party holds no non-empty balanced set, the empty manifesto is accepted. Default games (fiscal option on) are unaffected. **Confirmed by the owner, 20 December 2026**: the party must still pick up every turn, so it ends with rounds + 1 cards; if none of them has a non-empty zero-sum combination it submits the empty manifesto. Note that the happy tally still counts under 2.7, so "0 points" means nothing from cards, not nothing at all (see section 5).| Done: admin chooses the analysis bot |
+| G7 | 6.1 | Canonical JSON forbids `-0`, but a negative budget times an FRS of 0 (Waveney Valley) produces `-0` in JavaScript arithmetic. | Normalised to 0 in the fiscal term.| No further work on heuristic judging |
+| G8 | 5.5, 8.2 | `liveScores` with a hypothetical manifesto "adds policy and fiscal" (5.5) but the manifesto screen shows "the full formula for the selected set" (8.2), under which tallies of omitted cards are annulled. | Hypothetical figures use the full results formula.| Approved (do with M8) |
+| G9 | 5.4, 6.4 | **Contradiction.** 5.4 gives each manifesto submission a new version and hash, but all five parties submit at once against one `base` (a changing hash would make four of five stale), and the record example in 6.4 has a single manifesto entry (v41 after 40 turns). | Submissions do not move the version or hash; `manifesto_submitted` is excluded from the hash. The reveal is one entry (v41).| Done |
+| G10 | 9.2 | "The runner derives `seed` from the game's `rng_seed` and the SoP version" gives no formula. | First four bytes (big-endian) of SHA-256 of `bot:{rng_seed}:{version}:{party}`.| Done |
+| G11 | 5.2, 8.5 | `liveScoresAfter` is used by the client but is not in the engine API. | Provided as `projectRoundEnd(pack, sop)`, which adds one snapshot of the current boards.| Judge and engine recorded; full field check open |
+| G12 | 5.3 | `E_UNKNOWN_FORMAT` is listed but never raised; reveal and record verification have no codes. | `E_UNKNOWN_FORMAT` is now raised for malformed input; added `E_MANIFESTO_MISSING`, `E_RECORD_HASH`, `E_RECORD_FORMAT` and `E_PARAMS`.| Accepted |
 
 ## 3. Open items
 
@@ -114,22 +114,26 @@ Not checked: the new layout has not been reviewed by eye. It was driven through 
 
 | ID | Gap | Suggestion | Your decision |
 |----|-----|------------|---------------|
-| G1 | Loading a packaged bot has not been tried in a real browser or on the live site | Package heuristic 1.1 and play one game | |
-| G2 | Workshop does not check a weights header and records no arena results | Do with M8, when a weights format exists | |
-| G3 | Bot files are not kept in the browser's cache storage (9.3); no evaluation or time budget | Defer to M8 | |
-| G4 | heuristic 1.0 has changed behaviour since release, against the immutability rule | Accept before M8, then release changes as new versions | |
-| G5 | Bot strength is untested in heuristic-only games; consolidation showed no gain against greedy (2.4 against 2.8 seats, 15 games) | Run a longer arena | |
-| G6 | Judge is the heuristic itself, not an independent evaluator (10.2) | Treat as provisional until M8 | |
-| G7 | New score has no calibration (V7); greedy scored about 0.83 | Calibrate on more games, including your own | |
-| G8 | Approve P6 and P7 builder's choices | Approve provisionally | |
-| G9 | Per-decision regret is recorded but not shown | Finish before M8 | |
-| G10 | Graphs show only your own scores; older metrics are not filtered out | Finish before M8 | |
-| G11 | Analysis file not checked field by field against 10.5 (no engine version) | Finish before M8 | |
-| G12 | Publishing trusts the administrator's browser; local analyses are not saved | Accept for a private game | |
-| G13 | Browser analysis time on a low-end laptop (V6) not measured | Time one 10-round game: ______ | |
-| G14 | M5 checks V1, V3, V5, V10: no results recorded | Record them: ______ | |
-| G15 | Card swap and analysis screens not reviewed by eye | Try both | |
+| G1 | Loading a packaged bot has not been tried in a real browser or on the live site | Package heuristic 1.1 and play one game | Closed: heuristic 1.1 and Workshop work |
+| G2 | Workshop does not check a weights header and records no arena results | Do with M8, when a weights format exists | With M9 (weights) |
+| G3 | Bot files are not kept in the browser's cache storage (9.3); no evaluation or time budget | Defer to M8 | Cache storage done; time budget open |
+| G4 | heuristic 1.0 has changed behaviour since release, against the immutability rule | Accept before M8, then release changes as new versions | Agreed: new behaviour is a new version from now |
+| G5 | Bot strength is untested in heuristic-only games; consolidation showed no gain against greedy (2.4 against 2.8 seats, 15 games) | Run a longer arena | Open: use npm run arena |
+| G6 | Judge is the heuristic itself, not an independent evaluator (10.2) | Treat as provisional until M8 | Done: admin chooses the analysis bot |
+| G7 | New score has no calibration (V7); greedy scored about 0.83 | Calibrate on more games, including your own | No further work on heuristic judging |
+| G8 | Approve P6 and P7 builder's choices | Approve provisionally | Approved (do with M8) |
+| G9 | Per-decision regret is recorded but not shown | Finish before M8 | Done |
+| G10 | Graphs show only your own scores; older metrics are not filtered out | Finish before M8 | Done |
+| G11 | Analysis file not checked field by field against 10.5 (no engine version) | Finish before M8 | Judge and engine recorded; full field check open |
+| G12 | Publishing trusts the administrator's browser; local analyses are not saved | Accept for a private game | Accepted |
+| G13 | Browser analysis time on a low-end laptop (V6) not measured | Time one 10-round game: ______ | Closed: speed good (before search bot) |
+| G14 | M5 checks V1, V3, V5, V10: no results recorded | Record them: ______ | Awaiting readings |
+| G15 | Card swap and analysis screens not reviewed by eye | Try both | Closed: works |
 
 Still open from earlier sections: O1 (second spreadsheet game), O4 (three fiscal scores), Q1 to Q3.
 
 M7 is **not complete** while G7, G9, G10, G11 and G13 are open.
+
+Owner, later: O1 and O4 ignored. Q1: ranked games are real players only. Q2: a timed-out turn counts as a bad move. Q3: yes.
+Note: M8 in the specification is the search bot; the learned evaluator and weights are M9. M8 is not complete until search beats heuristic in a seeded arena.
+Arena, 2 January 2027: search 2.02 against heuristic 1.99 seats over 40 games. A deeper setting (6 candidates, 10 rollouts) showed no clear gain in 11 games.

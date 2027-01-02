@@ -298,6 +298,7 @@ export class GameRoom extends DurableObject<Env> {
     else {
       const ok = await this.env.DB.prepare("SELECT 1 AS x FROM bots WHERE id = ? AND version = ? AND status = 'released'").bind(msg.bot, msg.version).first();
       if (!ok) return this.fail(ws, "UNKNOWN_BOT", "That bot is not in the registry.");
+      if (m.ranked) return this.fail(ws, "E_RANKED", "Ranked games are for real players only.");
       m.seats[msg.party] = { kind: "bot", bot: msg.bot, version: msg.version };
     }
     await this.save(); await this.resetIdle();
@@ -565,6 +566,7 @@ export class GameRoom extends DurableObject<Env> {
     const ok = await this.env.DB.prepare("SELECT 1 AS x FROM bots WHERE id = ? AND version = ? AND status = 'released'").bind(msg.bot, msg.version).first();
     if (!ok) return this.fail(ws, "UNKNOWN_BOT", "That bot is not in the registry.");
     const sop = (await this.ctx.storage.get<Sop>("sop"))!;
+    if (m.ranked) return this.fail(ws, "E_RANKED", "Ranked games are for real players only.");
     m.seats[msg.party] = { kind: "bot", bot: msg.bot, version: msg.version };
     m.replaced.push({ party: msg.party, at_version: sop.version });
     await this.env.DB.prepare("DELETE FROM active_membership WHERE player_id = ? AND game_code = ?").bind(seat.id, m.code).run();

@@ -164,18 +164,22 @@ export function model(pack: Pack, sop: Sop, party: Party) {
 
 const round_ = (sop: Sop) => sop.next![0];
 
-export function heuristicTurn(pack: Pack, sop: Sop, party: Party): TurnBody {
+export function candidates(pack: Pack, sop: Sop, party: Party, k: number): TurnBody[] {
   const m = model(pack, sop, party);
   const hand = copiesIn(sop, "H", party);
   const onBoard = Object.values(boardOf(sop, party)).flat();
-  let best = { pickup: [] as CopyId[], board: {} as Board, x: -Infinity };
+  const found: { pickup: CopyId[]; board: Board; x: number }[] = [];
   for (const pickup of m.pickups(PARAMS.breadth)) {
     const held = [...hand, ...onBoard, ...pickup], bonus = m.denial(pickup);
     for (const board of m.boards([...hand, ...pickup], m.focus)) {
       const x = m.value(held, board, {}) + bonus;
-      if (x > best.x) best = { pickup, board, x };
+      found.push({ pickup, board, x });
     }
   }
+  found.sort((a, b) => b.x - a.x);
+  const key = (f: { pickup: CopyId[]; board: Board }) => JSON.stringify([f.pickup, f.board]);
+  const distinct = found.filter((f, i) => found.findIndex((g) => key(g) === key(f)) === i);
+  return distinct.slice(0, k).map((best) => {
   const { worth, choices } = m.happyWorth([...hand, ...onBoard, ...best.pickup], best.board);
   let seats: number[] = [], top = worth([]);
   for (const c of choices.filter((x) => x.every((s) => m.focus.includes(s) || round_(sop) === sop.params.rounds))) {
@@ -185,7 +189,10 @@ export function heuristicTurn(pack: Pack, sop: Sop, party: Party): TurnBody {
   const unused = pack.happyOf[party].filter((h) => !sop.happy[h]);
   const happy: Happy = Object.fromEntries(seats.map((seat, i) => [unused[i], seat]));
   return { pickup: best.pickup, board: best.board, happy };
+  });
 }
+
+export const heuristicTurn = (pack: Pack, sop: Sop, party: Party) => candidates(pack, sop, party, 1)[0];
 
 export const heuristicBot: Bot = {
   id: "heuristic", version: "1.0",
